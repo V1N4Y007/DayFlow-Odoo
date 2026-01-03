@@ -23,11 +23,84 @@ export const getStats = async (req, res) => {
                 }
             });
 
+            // Attendance trend (last 7 days)
+            const attendanceTrend = [];
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                const dateStr = date.toISOString().split('T')[0];
+                const count = await Attendance.count({
+                    where: {
+                        date: dateStr,
+                        status: { [Op.ne]: 'ABSENT' }
+                    }
+                });
+                attendanceTrend.push({
+                    date: dateStr,
+                    present: count,
+                    day: date.toLocaleDateString('en-US', { weekday: 'short' })
+                });
+            }
+
+            // Leave status breakdown
+            const leaveBreakdown = {
+                approved: await Leave.count({ where: { status: 'APPROVED' } }),
+                pending: await Leave.count({ where: { status: 'PENDING' } }),
+                rejected: await Leave.count({ where: { status: 'REJECTED' } })
+            };
+
+            // Monthly payroll trend (last 6 months)
+            const payrollTrend = [];
+            for (let i = 5; i >= 0; i--) {
+                const date = new Date();
+                date.setMonth(date.getMonth() - i);
+                const monthStr = date.toISOString().slice(0, 7);
+                const monthPayrolls = await Payroll.findAll({ where: { month: monthStr } });
+                const monthTotal = monthPayrolls.reduce((acc, curr) => acc + curr.netSalary, 0);
+                payrollTrend.push({
+                    month: date.toLocaleDateString('en-US', { month: 'short' }),
+                    amount: monthTotal
+                });
+            }
+
             stats = {
                 totalEmployees,
                 pendingLeaves,
                 totalPayroll,
-                presentToday
+                presentToday,
+                attendanceTrend,
+                leaveBreakdown,
+                payrollTrend
+            };
+        } else if (req.user.role === 'HR') {
+            const totalEmployees = await User.count({ where: { role: 'EMPLOYEE' } });
+            const pendingLeaves = await Leave.count({ where: { status: 'PENDING' } });
+            
+            // HR specific stats
+            const activeRecruitments = 0; // Mock data
+            const monthHires = 0; // Mock data
+
+            // Leave status breakdown
+            const leaveBreakdown = {
+                approved: await Leave.count({ where: { status: 'APPROVED' } }),
+                pending: await Leave.count({ where: { status: 'PENDING' } }),
+                rejected: await Leave.count({ where: { status: 'REJECTED' } })
+            };
+
+            // Department/role distribution (mock for now)
+            const employeeDistribution = [
+                { name: 'Employees', value: totalEmployees },
+                { name: 'HR', value: await User.count({ where: { role: 'HR' } }) },
+                { name: 'Admin', value: await User.count({ where: { role: 'ADMIN' } }) }
+            ];
+
+            stats = {
+                totalEmployees,
+                pendingLeaves,
+                activeRecruitments,
+                monthHires,
+                leaveBreakdown,
+                employeeDistribution
             };
         } else {
             // Employee Stats
@@ -53,11 +126,42 @@ export const getStats = async (req, res) => {
             // Count tasks (mock for now, or could be pending leaves?)
             const tasks = 0;
 
+            // Employee attendance trend (last 7 days)
+            const attendanceTrend = [];
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                const dateStr = date.toISOString().split('T')[0];
+                const dayAttendance = await Attendance.findOne({
+                    where: {
+                        userId: req.user.id,
+                        date: dateStr
+                    }
+                });
+                attendanceTrend.push({
+                    date: dateStr,
+                    status: dayAttendance ? dayAttendance.status : 'ABSENT',
+                    day: date.toLocaleDateString('en-US', { weekday: 'short' })
+                });
+            }
+
+            // Payroll history (last 6 months)
+            const payrollHistory = await Payroll.findAll({
+                where: { userId: req.user.id },
+                order: [['month', 'DESC']],
+                limit: 6
+            });
+
             stats = {
                 attendanceToday: myAttendance ? myAttendance.status : "Not Marked",
                 pendingLeaves,
                 netSalary: lastPayroll ? lastPayroll.netSalary : 0,
-                tasks
+                tasks,
+                attendanceTrend,
+                payrollHistory: payrollHistory.map(p => ({
+                    month: p.month,
+                    amount: p.netSalary
+                }))
             };
         }
 

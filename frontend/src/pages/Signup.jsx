@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { Link, useNavigate } from "react-router-dom";
-import { User, Mail, Lock, Briefcase, ArrowRight, Loader2, IdCard } from "lucide-react";
+import { User, Mail, Lock, Briefcase, ArrowRight, Loader2, IdCard, Shield, Users } from "lucide-react";
 
 const Signup = () => {
     const [formData, setFormData] = useState({
@@ -9,6 +9,7 @@ const Signup = () => {
         employeeId: "",
         email: "",
         password: "",
+        role: "EMPLOYEE",
     });
     const { register } = useAuth();
     const navigate = useNavigate();
@@ -55,11 +56,10 @@ const Signup = () => {
                     <div className="space-y-2">
                         <label className="text-sm font-medium text-slate-300 ml-1">Full Name</label>
                         <div className="relative">
-                            <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
                             <input
                                 type="text"
                                 placeholder="John Doe"
-                                className="glass-input w-full pl-10"
+                                className="glass-input w-full"
                                 value={formData.name}
                                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                                 required
@@ -70,11 +70,10 @@ const Signup = () => {
                     <div className="space-y-2">
                         <label className="text-sm font-medium text-slate-300 ml-1">Employee ID</label>
                         <div className="relative">
-                            <IdCard className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
                             <input
                                 type="text"
                                 placeholder="EMP-001"
-                                className="glass-input w-full pl-10"
+                                className="glass-input w-full"
                                 value={formData.employeeId}
                                 onChange={(e) => setFormData({ ...formData, employeeId: e.target.value })}
                                 required
@@ -85,11 +84,10 @@ const Signup = () => {
                     <div className="space-y-2">
                         <label className="text-sm font-medium text-slate-300 ml-1">Email Address</label>
                         <div className="relative">
-                            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
                             <input
                                 type="email"
                                 placeholder="you@company.com"
-                                className="glass-input w-full pl-10"
+                                className="glass-input w-full"
                                 value={formData.email}
                                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                                 required
@@ -100,15 +98,67 @@ const Signup = () => {
                     <div className="space-y-2">
                         <label className="text-sm font-medium text-slate-300 ml-1">Password</label>
                         <div className="relative">
-                            <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
                             <input
                                 type="password"
                                 placeholder="••••••••"
-                                className="glass-input w-full pl-10"
+                                className="glass-input w-full"
                                 value={formData.password}
                                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                                 required
                             />
+                        </div>
+                    </div>
+
+                    <div className="space-y-2">
+                        <label className="text-sm font-medium text-slate-300 ml-1">Select Role</label>
+                        <div className="grid grid-cols-3 gap-3">
+                            {[
+                                { value: "EMPLOYEE", label: "Employee", icon: Briefcase, color: "blue" },
+                                { value: "HR", label: "HR", icon: Users, color: "purple" },
+                                { value: "ADMIN", label: "Admin", icon: Shield, color: "amber" }
+                            ].map((role) => {
+                                const Icon = role.icon;
+                                const isSelected = formData.role === role.value;
+                                
+                                let borderClass, bgClass, textClass;
+                                if (isSelected) {
+                                    if (role.color === 'blue') {
+                                        borderClass = "border-blue-500";
+                                        bgClass = "bg-blue-500/20";
+                                        textClass = "text-blue-400";
+                                    } else if (role.color === 'purple') {
+                                        borderClass = "border-purple-500";
+                                        bgClass = "bg-purple-500/20";
+                                        textClass = "text-purple-400";
+                                    } else {
+                                        borderClass = "border-amber-500";
+                                        bgClass = "bg-amber-500/20";
+                                        textClass = "text-amber-400";
+                                    }
+                                }
+                                
+                                return (
+                                    <button
+                                        key={role.value}
+                                        type="button"
+                                        onClick={() => setFormData({ ...formData, role: role.value })}
+                                        className={`p-4 rounded-xl border-2 transition-all ${
+                                            isSelected
+                                                ? `${borderClass} ${bgClass} shadow-lg`
+                                                : "border-white/10 bg-white/5 hover:border-white/20 hover:bg-white/10"
+                                        }`}
+                                    >
+                                        <Icon className={`w-6 h-6 mx-auto mb-2 ${
+                                            isSelected ? textClass : "text-slate-400"
+                                        }`} />
+                                        <span className={`text-sm font-semibold block ${
+                                            isSelected ? textClass : "text-slate-400"
+                                        }`}>
+                                            {role.label}
+                                        </span>
+                                    </button>
+                                );
+                            })}
                         </div>
                     </div>
 

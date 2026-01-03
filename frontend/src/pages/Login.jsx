@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { Link, useNavigate } from "react-router-dom";
-import { Briefcase, Mail, Lock, ArrowRight, Loader2 } from "lucide-react";
+import { Briefcase, ArrowRight, Loader2 } from "lucide-react";
 
 const Login = () => {
     const [email, setEmail] = useState("");
@@ -52,11 +52,10 @@ const Login = () => {
                     <div className="space-y-2">
                         <label className="text-sm font-medium text-slate-300 ml-1">Email Address</label>
                         <div className="relative">
-                            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
                             <input
                                 type="email"
                                 placeholder="you@company.com"
-                                className="glass-input w-full pl-10"
+                                className="glass-input w-full"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                                 required
@@ -67,11 +66,10 @@ const Login = () => {
                     <div className="space-y-2">
                         <label className="text-sm font-medium text-slate-300 ml-1">Password</label>
                         <div className="relative">
-                            <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
                             <input
                                 type="password"
                                 placeholder="••••••••"
-                                className="glass-input w-full pl-10"
+                                className="glass-input w-full"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
                                 required

@@ -46,6 +46,14 @@ const Attendance = () => {
         }
     };
 
+    // Helper to format time string "HH:mm:ss" to "HH:mm"
+    const formatTime = (timeStr) => {
+        if (!timeStr || typeof timeStr !== "string") return "-";
+        const [hour, minute] = timeStr.split(":");
+        if (!hour || !minute) return "-";
+        return `${hour}:${minute}`;
+    };
+
     return (
         <div>
             <div className="flex justify-between items-center mb-6">
@@ -93,7 +101,11 @@ const Attendance = () => {
                         ) : (
                             data.map((record) => (
                                 <tr key={record.id} className="hover:bg-white/5 transition-colors">
-                                    <td className="p-4">{record.date}</td>
+                                    <td className="p-4">{
+                                      record.date && !isNaN(new Date(record.date).getTime())
+                                        ? new Date(record.date).toLocaleDateString()
+                                        : '-'
+                                    }</td>
                                     {user.role === "ADMIN" && (
                                         <td className="p-4">
                                             <div className="flex items-center gap-2">
@@ -108,10 +120,10 @@ const Attendance = () => {
                                         </td>
                                     )}
                                     <td className="p-4 text-emerald-400">
-                                        {record.checkIn ? new Date(record.checkIn).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '-'}
+                                        {formatTime(record.checkIn)}
                                     </td>
                                     <td className="p-4 text-rose-400">
-                                        {record.checkOut ? new Date(record.checkOut).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '-'}
+                                        {formatTime(record.checkOut)}
                                     </td>
                                     <td className="p-4">
                                         <span className={clsx(

@@ -7,6 +7,7 @@ import clsx from "clsx";
 const Leaves = () => {
     const { user } = useAuth();
     const [leaves, setLeaves] = useState([]);
+    const [loading, setLoading] = useState(true);
     const [showApply, setShowApply] = useState(false);
     const [formData, setFormData] = useState({
         type: "PAID",
@@ -16,16 +17,27 @@ const Leaves = () => {
     });
 
     useEffect(() => {
-        fetchLeaves();
-    }, []);
+        if (user) {
+            fetchLeaves();
+        }
+    }, [user]);
 
     const fetchLeaves = async () => {
+        if (!user) return;
+        setLoading(true);
         try {
-            const endpoint = user.role === "ADMIN" ? "/leave" : "/leave/me";
+            // Admin and HR can see all leaves, employees see only their own
+            const endpoint = (user.role === "ADMIN" || user.role === "HR") ? "/leave" : "/leave/me";
+            console.log("Fetching leaves from:", endpoint, "User role:", user.role);
             const res = await api.get(endpoint);
-            setLeaves(res.data);
+            console.log("Leaves response:", res.data);
+            setLeaves(res.data || []);
         } catch (error) {
-            console.error("Failed to fetch leaves");
+            console.error("Failed to fetch leaves", error);
+            console.error("Error details:", error.response?.data || error.message);
+            setLeaves([]);
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -121,6 +133,9 @@ const Leaves = () => {
                 </div>
             )}
 
+            {loading ? (
+                <div className="text-center py-10 text-slate-400">Loading leaves...</div>
+            ) : (
             <div className="grid gap-4">
                 {leaves.map((leave) => (
                     <div key={leave.id} className="glass-card p-4 flex flex-col md:flex-row items-center justify-between gap-4">
@@ -149,13 +164,13 @@ const Leaves = () => {
                                     {leave.startDate} - {leave.endDate} •
                                     <span className="text-slate-500 italic ml-1">"{leave.remarks}"</span>
                                 </p>
-                                {user.role === 'ADMIN' && leave.User && (
+                                {(user.role === 'ADMIN' || user.role === 'HR') && leave.User && (
                                     <p className="text-xs text-indigo-300 mt-1">Requested by: {leave.User.name} ({leave.User.employeeId})</p>
                                 )}
                             </div>
                         </div>
 
-                        {user.role === 'ADMIN' && leave.status === 'PENDING' && (
+                        {(user.role === 'ADMIN' || user.role === 'HR') && leave.status === 'PENDING' && (
                             <div className="flex gap-2">
                                 <button
                                     onClick={() => handleAction(leave.id, 'APPROVED')}
@@ -175,10 +190,16 @@ const Leaves = () => {
                         )}
                     </div>
                 ))}
-                {leaves.length === 0 && (
-                    <div className="text-center py-10 text-slate-500">No leave history</div>
+                {leaves.length === 0 && !loading && (
+                    <div className="text-center py-10">
+                        <p className="text-slate-500 mb-2">No leave requests found</p>
+                        {(user?.role === "ADMIN" || user?.role === "HR") && (
+                            <p className="text-xs text-slate-600">All leave requests from employees will appear here</p>
+                        )}
+                    </div>
                 )}
             </div>
+            )}
         </div>
     );
 };

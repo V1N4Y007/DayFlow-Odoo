@@ -22,7 +22,8 @@ const Sidebar = () => {
         { name: "Payroll", path: "/payroll", icon: DollarSign },
     ];
 
-    if (user?.role === "ADMIN") {
+    // Admin and HR can see Employees
+    if (user?.role === "ADMIN" || user?.role === "HR") {
         links.push({ name: "Employees", path: "/employees", icon: Users });
     }
 

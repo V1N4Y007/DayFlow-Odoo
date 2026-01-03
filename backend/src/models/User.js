@@ -7,7 +7,7 @@ const User = sequelize.define("User", {
   email: DataTypes.STRING,
   password: DataTypes.STRING,
   role: {
-    type: DataTypes.ENUM("ADMIN", "EMPLOYEE"),
+    type: DataTypes.ENUM("ADMIN", "EMPLOYEE", "HR"),
     defaultValue: "EMPLOYEE"
   },
   phone: DataTypes.STRING,
