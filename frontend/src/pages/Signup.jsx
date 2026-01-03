@@ -44,7 +44,7 @@ const Signup = () => {
                 </div>
 
                 <h2 className="text-3xl font-bold text-center mb-2 bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-400">Join Dayflow</h2>
-                <p className="text-slate-400 text-center mb-8">Create your employee profile</p>
+                <p className="text-slate-400 text-center mb-8">Create your employee profile and get started</p>
 
                 {error && (
                     <div className="bg-red-500/10 border border-red-500/20 text-red-200 p-3 rounded-lg mb-6 text-sm">
